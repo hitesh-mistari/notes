@@ -2,11 +2,9 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { JournalEntry, Attachment } from '../types';
 
 const BASE = import.meta.env.VITE_API_URL;
-const API_KEY = import.meta.env.VITE_API_KEY as string | undefined;
 
 function buildHeaders(extra?: HeadersInit): HeadersInit {
   const h: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (API_KEY) h['Authorization'] = `Bearer ${API_KEY}`;
   return { ...h, ...(extra as Record<string, string> | undefined) };
 }
 

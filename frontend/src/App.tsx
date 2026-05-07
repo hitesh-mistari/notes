@@ -1,11 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useJournal } from './hooks/useJournal';
 import HomeEditor from './pages/HomeEditor';
-import Dashboard from './pages/Dashboard';
+import Sidebar from './components/Sidebar';
 import Settings from './pages/Settings';
 import PasscodeLock, { getStoredPasscode } from './components/PasscodeLock';
-
-type View = 'home' | 'dashboard' | 'settings';
 
 export default function App() {
   const {
@@ -13,9 +11,10 @@ export default function App() {
     addAttachment, removeAttachment, exportJSON,
   } = useJournal();
 
-  const [view, setView]         = useState<View>('home');
+  const [view, setView]         = useState<'main' | 'settings'>('main');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [locked, setLocked]     = useState(() => !!getStoredPasscode());
+  const [searchQuery, setSearchQuery] = useState('');
   const initialized             = useRef(false);
 
   // Once entries load, find or create today's entry
@@ -27,16 +26,12 @@ export default function App() {
     const existing = entries.find(e => new Date(e.created_at).toDateString() === todayStr);
     if (existing) {
       setActiveId(existing.id);
+    } else if (entries.length > 0) {
+      setActiveId(entries[0].id);
     } else {
       createEntry().then(e => setActiveId(e.id));
     }
   }, [loading, entries, createEntry]);
-
-  const openEntry = (id: string) => { setActiveId(id); setView('home'); };
-
-  const newEntry = () => {
-    createEntry().then(e => { setActiveId(e.id); setView('home'); });
-  };
 
   const activeEntry = entries.find(e => e.id === activeId);
 
@@ -49,21 +44,17 @@ export default function App() {
 
   if (locked) {
     return (
-      <div style={{ maxWidth: 480, margin: '0 auto', minHeight: '100vh', position: 'relative' }}>
-        <PasscodeLock mode="verify" onSuccess={() => setLocked(false)} />
+      <div className="flex items-center justify-center min-h-screen bg-page">
+        <div style={{ maxWidth: 480, width: '100%' }}>
+          <PasscodeLock mode="verify" onSuccess={() => setLocked(false)} />
+        </div>
       </div>
     );
   }
 
   if (loading) {
     return (
-      <div
-        style={{
-          maxWidth: 480, margin: '0 auto', minHeight: '100vh',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: '#F2EDD8',
-        }}
-      >
+      <div className="flex items-center justify-center min-h-screen bg-page">
         <div style={{ textAlign: 'center' }}>
           <div style={{
             width: 36, height: 36, borderRadius: '50%',
@@ -80,38 +71,44 @@ export default function App() {
   }
 
   return (
-    <div style={{ maxWidth: 480, margin: '0 auto', minHeight: '100vh', position: 'relative' }}>
-      {view === 'home' && activeEntry && (
-        <HomeEditor
-          entry={activeEntry}
-          onUpdate={updateEntry}
-          onUpdateMood={updateMood}
-          onAddAttachment={addAttachment}
-          onRemoveAttachment={(attId) => removeAttachment(activeEntry.id, attId)}
-          onOpenMenu={() => setView('dashboard')}
-          onOpenSettings={() => setView('settings')}
-        />
-      )}
-
-      {view === 'dashboard' && (
-        <Dashboard
-          entries={entries}
-          onNewEntry={newEntry}
-          onOpenEntry={openEntry}
-          onDeleteEntry={id => { deleteEntry(id); if (id === activeId) newEntry(); }}
-          onOpenSettings={() => setView('settings')}
-          onBack={() => setView('home')}
-        />
-      )}
-
-      {view === 'settings' && (
+    <div className="flex h-screen bg-page overflow-hidden">
+      {view === 'main' ? (
+        <>
+          <Sidebar 
+            entries={entries}
+            activeId={activeId}
+            onSelect={setActiveId}
+            onNew={() => createEntry().then(e => setActiveId(e.id))}
+            onDelete={deleteEntry}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+          />
+          
+          <main className="flex-1 relative overflow-y-auto">
+            {activeEntry ? (
+              <HomeEditor
+                entry={activeEntry}
+                onUpdate={updateEntry}
+                onUpdateMood={updateMood}
+                onAddAttachment={addAttachment}
+                onRemoveAttachment={(attId) => removeAttachment(activeEntry.id, attId)}
+                onOpenMenu={() => {}} // Not needed in desktop view
+                onOpenSettings={() => setView('settings')}
+              />
+            ) : (
+              <div className="flex items-center justify-center h-full text-ink-lt wf text-2xl">
+                Select a note to start writing...
+              </div>
+            )}
+          </main>
+        </>
+      ) : (
         <Settings
-          onBack={() => setView('home')}
+          onBack={() => setView('main')}
           onExport={exportJSON}
           moodEntries={moodEntries}
         />
       )}
-
     </div>
   );
 }

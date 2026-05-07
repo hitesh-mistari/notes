@@ -8,8 +8,9 @@
     height: 100%;
   }
   body {
-    background-color: #F2EDD8;
+    background-color: var(--bg-page);
     font-family: 'Inter', sans-serif;
+    color: var(--ink);
     -webkit-font-smoothing: antialiased;
     overscroll-behavior: none;
   }
@@ -17,15 +18,16 @@
 
 /* ── CSS custom properties (color tokens) ───────── */
 :root {
-  --bg-page:    #F2EDD8;
-  --bg-note:    #FBF3A2;
-  --bg-note-lt: #FDF6C3;
-  --ink:        #5C4A1E;
-  --ink-mid:    #7A6B30;
-  --ink-lt:     #9A8A50;
-  --ink-ghost:  #B8A860;
-  --divider:    rgba(180,155,50,0.18);
-  --shadow:     rgba(92,74,30,0.13);
+  --bg-page:    #FDF6C3; /* Requested color all over */
+  --bg-note:    #FDF6C3; /* Requested color */
+  --bg-note-lt: #fffae6;
+  --ink:        #2d2410; /* Deeper ink color */
+  --ink-mid:    #5c4a1e;
+  --ink-lt:     #8a7a40;
+  --ink-ghost:  #b8a860;
+  --divider:    rgba(45,36,16,0.1);
+  --shadow:     rgba(45,36,16,0.08);
+  --radius:     24px;
 }
 
 /* ── Paper curl ─────────────────────────────────── */
@@ -87,52 +89,24 @@
 }
 .voice-card { animation: voiceIn 0.22s cubic-bezier(0.34,1.56,0.64,1) both; }
 
-/* ── Page peel (bottom-right corner) ───────────── */
-.page-peel {
-  position: fixed;
-  bottom: 14px;
-  right: 14px;
-  width: 52px;
-  height: 52px;
-  pointer-events: none;
-  z-index: 0;
+/* ── Sidebar note style ───────────────────────── */
+.sidebar-note {
+  background: #FBF3A2;
+  border-radius: 8px;
+  padding: 12px;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(92,74,30,0.08);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  overflow: hidden;
 }
-.page-peel::before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 52px;
-  height: 52px;
-  background: linear-gradient(
-    225deg,
-    #e8d96a 0%,
-    #f5ee9a 40%,
-    #fdf7b8 100%
-  );
-  clip-path: polygon(100% 0%, 100% 100%, 0% 100%);
-  border-radius: 0 0 4px 0;
-  box-shadow:
-    -3px -3px 8px rgba(160,140,40,0.18),
-    -1px -1px 3px rgba(160,140,40,0.10);
+.sidebar-note:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(92,74,30,0.12);
 }
-.page-peel::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 52px;
-  height: 52px;
-  background: conic-gradient(
-    from 225deg at 100% 100%,
-    #c9b840 0deg,
-    #e2d060 25deg,
-    #f0e680 40deg,
-    transparent 42deg
-  );
-  clip-path: polygon(100% 0%, 100% 100%, 0% 100%);
-  border-radius: 0 0 4px 0;
-  filter: drop-shadow(-2px -2px 4px rgba(100,85,10,0.22));
+.sidebar-note.active {
+  background: #FDF6C3;
+  box-shadow: inset 0 0 0 2px #5C4A1E, 0 4px 12px rgba(92,74,30,0.12);
 }
 
 /* ── Scrollbar ──────────────────────────────────── */

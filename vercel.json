@@ -7,14 +7,14 @@
       "config": { "distDir": "dist" }
     },
     {
-      "src": "backend/server.ts",
+      "src": "backend/server.js",
       "use": "@vercel/node"
     }
   ],
   "rewrites": [
     {
       "source": "/_/backend/:path*",
-      "destination": "/backend/server.ts"
+      "destination": "/backend/server.js"
     },
     {
       "source": "/(.*)",

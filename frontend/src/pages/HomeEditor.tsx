@@ -8,6 +8,7 @@ import { useSuggestions } from '../hooks/useSuggestions';
 import AttachmentModal from '../components/AttachmentModal';
 import AttachmentPreview from '../components/AttachmentPreview';
 import VoiceOverlay from '../components/VoiceOverlay';
+import FoldedCorner from '../components/FoldedCorner';
 interface Props {
   entry: JournalEntry;
   onUpdate: (id: string, content: string) => void;
@@ -163,7 +164,7 @@ export default function HomeEditor({
     const ta = textareaRef.current;
     if (!ta) return;
     ta.style.height = 'auto';
-    ta.style.height = `${ta.scrollHeight}px`;
+    ta.style.height = `${Math.max(ta.scrollHeight, window.innerHeight - 250)}px`;
   }, [content]);
 
   useEffect(() => {
@@ -256,14 +257,16 @@ export default function HomeEditor({
     <div className="min-h-screen flex flex-col" style={{ background: '#F2EDD8' }}>
       {/* ── Full-page yellow sticky note ─────────── */}
       <div
-        className="flex-1 paper-curl flex flex-col"
+        className="flex-1 flex flex-col"
         style={{
-          background: '#FBF3A2',
-          margin: '16px 14px',
-          borderRadius: 18,
-          boxShadow: '0 6px 40px rgba(92,74,30,0.14)',
+          background: 'var(--bg-note)',
+          margin: '32px 40px',
+          borderRadius: 'var(--radius)',
+          boxShadow: '0 12px 64px rgba(45,36,16,0.12)',
           position: 'relative',
           overflow: 'hidden',
+          minHeight: 'calc(100vh - 64px)',
+          clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 100px), calc(100% - 100px) 100%, 0 100%)',
         }}
       >
         {/* ── Toolbar ──────────────────────────── */}
@@ -271,31 +274,33 @@ export default function HomeEditor({
           className="flex items-center shrink-0"
           style={{ padding: '13px 18px 10px' }}
         >
-          {/* Back */}
-          <button
-            onClick={onOpenMenu}
-            className="text-ink-mid hover:text-ink transition-colors"
-            style={{ marginRight: 'auto', padding: '2px 0' }}
-          >
-            <ArrowLeft size={20} strokeWidth={1.9} />
-          </button>
+          <div className="flex items-center gap-2" style={{ marginRight: 'auto' }}>
+            <div 
+              className="w-3 h-3 rounded-full bg-red-400 opacity-50" 
+              style={{ boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.1)' }}
+            />
+            <div 
+              className="w-3 h-3 rounded-full bg-yellow-400 opacity-50"
+              style={{ boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.1)' }}
+            />
+            <div 
+              className="w-3 h-3 rounded-full bg-green-400 opacity-50"
+              style={{ boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.1)' }}
+            />
+          </div>
 
-          {/* Center: date · time ∨ */}
+          {/* Center: date · time format requested */}
           <div className="relative" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
             <button
               className="flex items-center gap-1.5 select-none"
               onClick={() => setCalOpen(v => !v)}
               style={{ padding: '2px 4px' }}
             >
-              <span className="font-sans font-medium text-ink" style={{ fontSize: 13.5 }}>
-                {fmtDate(entryDate.toISOString())}
-              </span>
-              <span className="text-ink-ghost font-sans" style={{ fontSize: 13 }}>·</span>
-              <span className="font-sans text-ink-lt" style={{ fontSize: 13.5 }}>
-                {fmtTime(now.toISOString())}
+              <span className="font-sans font-medium text-ink" style={{ fontSize: 14 }}>
+                {fmtDate(entryDate.toISOString())} - {fmtTime(now.toISOString())}
               </span>
               <ChevronDown
-                size={13} strokeWidth={2.2} className="text-ink-lt"
+                size={14} strokeWidth={2} className="text-ink-lt ml-1"
                 style={{ transform: calOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.18s' }}
               />
             </button>
@@ -411,93 +416,8 @@ export default function HomeEditor({
           </div>
         )}
 
-        {/* ── Realistic page curl bottom-right ─── */}
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 160 160"
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            right: 0,
-            width: 160,
-            height: 160,
-            pointerEvents: 'none',
-            zIndex: 10,
-            overflow: 'visible',
-          }}
-        >
-          <defs>
-            {/* Soft shadow on page surface swept toward center */}
-            <radialGradient id="pgShadow" cx="100%" cy="100%" r="80%" gradientUnits="objectBoundingBox">
-              <stop offset="0%"   stopColor="rgba(50,38,5,0.28)" />
-              <stop offset="50%"  stopColor="rgba(50,38,5,0.10)" />
-              <stop offset="100%" stopColor="rgba(50,38,5,0)" />
-            </radialGradient>
-
-            {/* Underside of peel — creamy light yellow fading to richer gold at crease */}
-            <linearGradient id="peelFace" x1="100%" y1="100%" x2="0%" y2="0%">
-              <stop offset="0%"   stopColor="#EDE070" />
-              <stop offset="30%"  stopColor="#F5EE9A" />
-              <stop offset="65%"  stopColor="#FEFCE2" />
-              <stop offset="100%" stopColor="#FFFFF5" />
-            </linearGradient>
-
-            {/* Crease edge gradient */}
-            <linearGradient id="creaseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%"   stopColor="#A89420" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#C8B030" stopOpacity="0.30" />
-            </linearGradient>
-
-            {/* Drop shadow filter for the lifted flap */}
-            <filter id="flapShadow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="-3" dy="-3" stdDeviation="5" floodColor="rgba(40,30,0,0.22)" />
-            </filter>
-          </defs>
-
-          {/* Shadow pool on page surface */}
-          <path
-            d="M 160,160 C 118,148 82,114 48,48 C 88,90 124,126 160,160 Z"
-            fill="url(#pgShadow)"
-          />
-
-          {/* Peeled flap — large curved triangle lifting off the corner */}
-          <path
-            d="M 160,160
-               C 160,108 136,68  72,48
-               C 96,78  128,116 160,160
-               Z"
-            fill="url(#peelFace)"
-            filter="url(#flapShadow)"
-          />
-
-          {/* Crease fold line */}
-          <path
-            d="M 72,48 C 96,78 128,116 160,160"
-            fill="none"
-            stroke="url(#creaseGrad)"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-
-          {/* Curled tip — reveals the page background underneath, creating the "rolled" illusion */}
-          <path
-            d="M 160,160
-               C 148,138 138,136 128,146
-               C 140,140 152,146 160,160
-               Z"
-            fill="#F2EDD8"
-            opacity="0.95"
-          />
-
-          {/* Tiny highlight along the curled edge for glossiness */}
-          <path
-            d="M 72,48 C 88,62 106,82 126,106"
-            fill="none"
-            stroke="rgba(255,255,220,0.70)"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-        </svg>
+        {/* ── Folded Corner (Peel) ── */}
+        <FoldedCorner size={160} />
       </div>
 
       {/* ── Voice overlay (centered floating card) ── */}
